@@ -1,0 +1,327 @@
+
+Vous avez envoyé
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>40K Battle Tracker Dynamique</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#0e0e12;
+  color:#d4af37;
+  overflow:hidden;
+}
+
+/* WATERMARK */
+body::after{
+  content:"";
+  position:fixed;
+  top:50%;
+  left:50%;
+  width:700px;
+  height:700px;
+  background:url('logo40k.png') no-repeat center;
+  background-size:contain;
+  opacity:0.05;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+
+/* LAYOUT */
+.container{
+  display:flex;
+  height:100vh;
+  align-items:center;
+  justify-content:space-between;
+}
+
+/* PLAYER PANEL */
+.player{
+  flex:1;
+  text-align:center;
+  padding:20px;
+}
+
+.player input{
+  font-size:20px;
+  text-align:center;
+  margin-bottom:10px;
+  width:150px;
+  border:none;
+  border-bottom:2px solid #d4af37;
+  background:transparent;
+  color:#d4af37;
+}
+
+.scoreBlock{
+  margin:12px 0;
+  font-size:18px;
+}
+
+.value{
+  font-size:36px;
+  font-weight:bold;
+}
+
+.total{
+  font-size:50px;
+  margin:15px 0;
+  color:#ffcc00;
+}
+
+/* BUTTONS */
+button{
+  padding:12px;
+  margin:5px;
+  font-size:18px;
+  color:#d4af37;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+button:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+}
+
+/* ROUND + PC BUTTONS RONDS */
+.roundButton{
+  background:#111;
+  border:2px solid #d4af37;
+  border-radius:50%;
+  width:50px;
+  height:50px;
+  font-weight:bold;
+}
+
+/* Glow animation */
+.roundButton.glow{
+  box-shadow:0 0 20px #ffcc00, 0 0 40px #d4af37;
+}
+
+/* FIN TOUR ET RESET RECTANGLE */
+.rectButton{
+  background:#111;
+  border:2px solid #d4af37;
+  border-radius:6px;
+  width:120px;
+  height:45px;
+  font-size:16px;
+  font-weight:bold;
+}
+
+/* CENTRAL DIAL */
+.centerPanel{
+  width:260px;
+  display:flex;
+  justify-content:center;
+}
+
+.roundDial{
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  border:6px solid #d4af37;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle,#1a1a1f 40%,#000 100%);
+  box-shadow:0 0 20px #d4af37;
+  transition:0.3s;
+}
+
+.roundDial.glow1{box-shadow:0 0 15px #d4af37;}
+.roundDial.glow2{box-shadow:0 0 30px #ffcc00;}
+.roundDial.glow3{box-shadow:0 0 45px #ffaa00;}
+.roundDial.glow4{box-shadow:0 0 60px orange;}
+.roundDial.glow5{box-shadow:0 0 80px red;}
+
+.roundDial.pulse{
+  animation: pulse 0.5s;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.15);}
+  100%{transform:scale(1);}
+}
+
+.roundNumber{
+  font-size:70px;
+  font-weight:bold;
+}
+
+.roundText{
+  font-size:14px;
+  letter-spacing:2px;
+}
+
+/* RESET GLOBAL */
+.resetGlobal{
+  position:fixed;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="player" id="player1">
+<input id="p1_name" type="text" value="JOUEUR 1"><br>
+
+<div class="scoreBlock">
+Primaire<br>
+<span id="p1_primary" class="value">0</span><br>
+<button class="roundButton" onclick="changeScore(1,'primary',1,this)">+1</button>
+<button class="roundButton" onclick="changeScore(1,'primary',-1,this)">-1</button>
+</div>
+
+<div class="scoreBlock">
+Secondaire<br>
+<span id="p1_secondary" class="value">0</span><br>
+<button class="roundButton" onclick="changeScore(1,'secondary',1,this)">+1</button>
+<button class="roundButton" onclick="changeScore(1,'secondary',-1,this)">-1</button>
+</div>
+
+<div class="scoreBlock">
+PC<br>
+<span id="p1_cp" class="value">0</span><br>
+<button class="roundButton" onclick="changeScore(1,'cp',1,this)">+1</button>
+<button class="roundButton" onclick="changeScore(1,'cp',-1,this)">-1</button>
+</div>
+
+<div class="total">
+TOTAL : <span id="p1_total">0</span>
+</div>
+
+<button class="rectButton" onclick="endTurn(1)" id="p1_end">FIN TOUR</button>
+
+</div>
+
+<div class="centerPanel">
+  <div id="roundDial" class="roundDial glow1">
+    <div class="roundText">ROUND</div>
+    <div id="roundNumber" class="roundNumber">1</div>
+    <div class="roundText">/ 5</div>
+  </div>
+</div>
+
+<div class="player" id="player2">
+<input id="p2_name" type="text" value="JOUEUR 2"><br>
+
+<div class="scoreBlock">
+Primaire<br>
+<span id="p2_primary" class="value">0</span><br>
+<button class="roundButton" onclick="changeScore(2,'primary',1,this)">+1</button>
+<button class="roundButton" onclick="changeScore(2,'primary',-1,this)">-1</button>
+</div>
+
+<div class="scoreBlock">
+Secondaire<br>
+<span id="p2_secondary" class="value">0</span><br>
+<button class="roundButton" onclick="changeScore(2,'secondary',1,this)">+1</button>
+<button class="roundButton" onclick="changeScore(2,'secondary',-1,this)">-1</button>
+</div>
+
+<div class="scoreBlock">
+PC<br>
+<span id="p2_cp" class="value">0</span><br>
+<button class="roundButton" onclick="changeScore(2,'cp',1,this)">+1</button>
+<button class="roundButton" onclick="changeScore(2,'cp',-1,this)">-1</button>
+</div>
+
+<div class="total">
+TOTAL : <span id="p2_total">0</span>
+</div>
+
+<button class="rectButton" onclick="endTurn(2)" id="p2_end">FIN TOUR</button>
+
+</div>
+
+</div>
+
+<div class="resetGlobal">
+<button class="rectButton" onclick="resetGame()">RESET PARTIE</button>
+</div>
+
+<script>
+let players={1:{primary:0,secondary:0,cp:0},2:{primary:0,secondary:0,cp:0}};
+let currentRound=1;
+let turnEnded={1:false,2:false};
+
+function changeScore(player,type,value,btn){
+  players[player][type]+=value;
+  if(players[player][type]<0) players[player][type]=0;
+  update(player);
+  pulseDial();
+  glowButton(btn);
+}
+
+function update(player){
+  document.getElementById("p"+player+"_primary").innerText=players[player].primary;
+  document.getElementById("p"+player+"_secondary").innerText=players[player].secondary;
+  document.getElementById("p"+player+"_cp").innerText=players[player].cp;
+  document.getElementById("p"+player+"_total").innerText=
+    players[player].primary + players[player].secondary;
+}
+
+function endTurn(player){
+  turnEnded[player]=true;
+  document.getElementById("p"+player+"_end").disabled=true;
+  if(turnEnded[1] && turnEnded[2]){
+    nextRound();
+  }
+}
+
+function nextRound(){
+  if(currentRound<5){
+    currentRound++;
+    document.getElementById("roundNumber").innerText=currentRound;
+    updateGlow();
+    turnEnded={1:false,2:false};
+    document.getElementById("p1_end").disabled=false;
+    document.getElementById("p2_end").disabled=false;
+  }else{
+    alert("BATAILLE TERMINÉE");
+  }
+}
+
+function updateGlow(){
+  let dial=document.getElementById("roundDial");
+  dial.className="roundDial glow"+currentRound;
+}
+
+function resetGame(){
+  players={1:{primary:0,secondary:0,cp:0},2:{primary:0,secondary:0,cp:0}};
+  update(1);
+  update(2);
+  currentRound=1;
+  document.getElementById("roundNumber").innerText=1;
+  updateGlow();
+  turnEnded={1:false,2:false};
+  document.getElementById("p1_end").disabled=false;
+  document.getElementById("p2_end").disabled=false;
+}
+
+function pulseDial(){
+  const dial=document.getElementById("roundDial");
+  dial.classList.remove("pulse");
+  void dial.offsetWidth; // force reflow
+  dial.classList.add("pulse");
+}
+
+function glowButton(btn){
+  btn.classList.add("glow");
+  setTimeout(()=>btn.classList.remove("glow"),300);
+}
+</script>
+
+</body>
+</html>
